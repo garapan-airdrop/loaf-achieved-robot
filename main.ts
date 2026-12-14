@@ -30,6 +30,12 @@ if (width !== 1024 || height !== 1024) {
 if (bytes.length > 1048576) {
   throw new Error(`entry.png asset is ${bytes.length} bytes, gate allows 1048576`);
 }
+// Whole-file check: a complete PNG ends with the IEND chunk, so a
+// truncated asset fails here instead of at the gate.
+const iend = bytes.subarray(bytes.length - 12);
+if (iend.toString("latin1", 4, 8) !== "IEND") {
+  throw new Error("entry.png asset has no IEND chunk: file is truncated");
+}
 
 function pickOutputDir(): string {
   const fromEnv = process.env.OUTPUT_DIR?.trim();
